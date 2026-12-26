@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f5">
+  <title>محادثات الصيدلية</title>
+  <script src="/assets/theme.js"></script>
+  <link rel="stylesheet" href="/assets/heroui.css">
+  <link rel="stylesheet" href="/assets/board.css">
+  <link rel="stylesheet" href="/assets/product.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/assets/pwa.js" defer></script>
+  <script src="/assets/work.js" defer></script>
+  <script src="/assets/shortages.js" defer></script>
+  <script src="/assets/admin.js" defer></script>
+  <script src="/assets/conversation.js" defer></script>
+  <script src="/assets/product.js" defer></script>
+  <script src="/assets/board.js" defer></script>
+  <script src="/assets/device-push.js" defer></script>
+</head>
+<body data-board-shell>
+  <aside class="rail" aria-label="التنقل">
+    <div class="rail-brand" dir="rtl" aria-hidden="true">ص</div>
+    <nav id="workspace-nav" class="rail-nav" aria-label="أقسام الصيدلية">
+      <a class="rail-item" href="#dashboard-page" data-icon="home" data-label="الرئيسية" aria-label="الرئيسية"></a>
+      <a class="rail-item" href="#inbox-page" data-icon="inbox" data-label="المحادثات" aria-label="المحادثات"></a>
+      <a class="rail-item" href="#board-page" data-icon="board" data-label="اللوحة" aria-label="اللوحة"></a>
+      <a class="rail-item" href="#contacts-page" data-icon="people" data-label="العملاء" aria-label="العملاء"></a>
+      <a class="rail-item" href="#day-page" data-icon="day" data-label="يومي" aria-label="يومي"></a>
+      <a class="rail-item" href="#tasks-page" data-icon="tasks" data-label="المهام" aria-label="المهام"></a>
+      <a class="rail-item" href="#shortages-page" data-icon="box" data-label="النواقص" aria-label="النواقص"></a>
+      <a class="rail-item" href="#handover-page" data-icon="handover" data-label="تسليم الوردية" aria-label="تسليم الوردية"></a>
+      <a class="rail-item" href="#settings-page" data-icon="settings" data-label="الإعدادات" aria-label="الإعدادات"></a>
+    </nav>
+    <div class="rail-actions">
+      <button class="rail-item" id="command-open" type="button" data-icon="search" data-label="البحث" aria-label="البحث" aria-keyshortcuts="Control+K"></button>
+      <button class="rail-item" id="bell" type="button" data-icon="bell" data-label="تنبيهاتي" aria-label="تنبيهاتي" aria-haspopup="dialog" aria-controls="notifications" aria-expanded="false"><span id="mention-count" class="rail-count" hidden></span></button>
+      <button class="rail-item" id="rail-theme" type="button" data-theme-cycle data-label="المظهر حسب الجهاز" aria-label="المظهر حسب الجهاز">
+        <svg class="desk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <use href="/assets/icons.svg#day"></use>
+        </svg>
+      </button>
+      <button class="rail-item" id="account-open" type="button" data-label="حسابي" aria-label="حسابي" aria-haspopup="dialog"><span id="account-avatar" class="desk-avatar">؟</span><span id="rail-status" class="status-dot" aria-hidden="true"></span></button>
+    </div>
+  </aside>
+  <header class="section-header">
+    <h1 id="section-title" dir="rtl">الرئيسية</h1>
+    <button class="button button--ghost button--sm" id="desk-status" type="button" dir="rtl" aria-haspopup="dialog"><span class="status-dot"></span><span id="desk-status-text">بعيد</span></button>
+  </header>
+  <main class="workspace">
+    <p id="offline" class="offline alert alert--warning" dir="rtl" role="status" hidden>تعذّر الاتصال بالخادم. اتأكد من الإنترنت وحاول تاني.</p>
+    <p id="channel-alert" class="alert alert--warning" dir="rtl" role="status" hidden></p>
+    <p id="push-error" class="error alert alert--danger" dir="rtl" role="alert" hidden></p>
+    <a id="login-again" class="button button--secondary" dir="rtl" href="/login" target="_blank" rel="noopener" hidden>سجّل الدخول في تبويب جديد</a>
+    <p id="board-error" class="error alert alert--danger" dir="rtl" role="alert" hidden></p>
+    <section id="dashboard-page" aria-label="الرئيسية" dir="rtl">
+      <div id="dashboard-body" class="stack"></div>
+    </section>
+    <section id="inbox-page" class="desk-layout inbox-layout" data-pane="folders" aria-label="المحادثات" dir="ltr" hidden>
+      <aside class="desk-sidebar" id="inbox-folders" aria-label="مجلدات المحادثات" dir="rtl"></aside>
+      <section class="desk-list inbox-list" aria-label="قائمة المحادثات" dir="rtl">
+        <div class="desk-list-head inbox-list-head">
+          <button class="button button--ghost mobile-back" type="button" id="back-folders" data-icon="back">المجلدات</button>
+          <div class="inbox-search-tools">
+            <div class="desk-search" data-icon="search">
+              <input class="input" id="inbox-search" type="search" dir="auto" maxlength="200" placeholder="اسم، موبايل أو رسالة" aria-label="ابحث في المحادثات">
+            </div>
+            <button class="button button--sm button--secondary icon-control" id="inbox-filter-open" type="button" data-icon="filter" title="الفلاتر" aria-label="الفلاتر"></button>
+          </div>
+          <div class="inbox-list-bar">
+            <h2 id="inbox-folder-title" dir="auto" tabindex="-1">الكل</h2>
+            <button class="button button--sm button--ghost" id="inbox-clear" type="button" data-icon="close" hidden>امسح الفلاتر</button>
+            <select class="input" id="inbox-sort" aria-label="ترتيب المحادثات"><option value="newest">الأحدث</option><option value="oldest">الأقدم</option></select>
+          </div>
+          <p class="muted" id="inbox-refinement-summary" hidden></p>
+        </div>
+        <div id="inbox-results" class="desk-results"></div>
+      </section>
+      <section id="inbox-thread" class="desk-thread" aria-label="المحادثة المفتوحة" dir="ltr">
+        <div id="inbox-prompt" dir="rtl"></div>
+        <section id="group-thread" class="conversation" dir="rtl" aria-labelledby="group-title" hidden>
+          <header class="ticket-header conversation-header group-header" dir="ltr">
+            <div class="group-identity">
+              <span id="group-avatar" class="customer-avatar-slot"></span>
+              <div><h2 id="group-title" dir="auto" tabindex="-1">الجروب</h2><span id="group-channel" class="muted" dir="auto"></span></div>
+            </div>
+            <div class="conversation-header-actions group-header-actions">
+              <button class="button button--sm button--ghost" id="close-group-view" type="button" data-icon="back" aria-label="رجوع"></button>
+              <button class="button button--sm button--secondary" id="group-hide" type="button" dir="rtl" hidden>اخفي الجروب</button>
+            </div>
+          </header>
+          <div class="history" id="group-history" dir="ltr" tabindex="0" role="region" aria-label="سجل رسائل الجروب">
+            <button class="button button--sm button--secondary group-older" id="group-older" type="button" hidden>رسائل أقدم</button>
+            <div id="group-messages"></div>
+          </div>
+          <form class="composer" id="group-reply">
+            <textarea class="textarea" id="group-reply-text" rows="3" maxlength="4096" dir="auto" aria-label="رسالة للجروب" placeholder="اكتب رسالة للجروب…" required></textarea>
+            <div class="reply-actions"><button class="button button--primary" id="group-send" type="submit" data-icon="send" disabled>إرسال للجروب</button></div>
+            <p class="error alert alert--danger" id="group-error" role="alert" hidden></p>
+          </form>
+        </section>
+      </section>
+    </section>
+    <section id="contacts-page" class="desk-layout split-layout" data-pane="folders" aria-label="العملاء" dir="ltr" hidden>
+      <aside id="contact-segments" class="desk-sidebar" aria-label="مجموعات العملاء" dir="rtl"></aside>
+      <section class="desk-list contacts-list" dir="rtl">
+        <div class="desk-list-head stack">
+          <button class="button button--ghost mobile-back" type="button" id="back-segments" data-icon="back">مجموعات العملاء</button>
+          <div class="contacts-toolbar" dir="ltr">
+            <div class="desk-search" dir="rtl" data-icon="search">
+              <input class="input" id="contact-search" type="search" dir="auto" maxlength="200" placeholder="اسم أو موبايل" aria-label="ابحث عن عميل">
+            </div>
+            <div class="contacts-toolbar-actions" dir="rtl">
+              <button class="button button--sm button--primary" id="add-contact" type="button" data-icon="plus">ضيف عميل</button>
+              <select class="input" id="contact-tag-filter" aria-label="وسم العميل"><option value="">كل الوسوم</option></select>
+            </div>
+          </div>
+        </div>
+        <div id="contacts-results" class="desk-results"></div>
+      </section>
+      <section id="contact-detail" class="desk-list" aria-label="بطاقة العميل" dir="rtl" hidden></section>
+    </section>
+    <section id="settings-page" class="desk-layout split-layout" aria-label="الإعدادات" dir="ltr" hidden>
+      <nav id="settings-nav" class="desk-sidebar" aria-label="أقسام الإعدادات" dir="rtl"></nav>
+      <div class="settings-body" dir="rtl">
+        <div id="settings-content"></div>
+        <!-- Settings forms are moved here when their section is selected. -->
+        <div id="settings-parking" hidden>
+    <section class="admin-panel card card--default" id="settings-people" aria-labelledby="staff-title">
+      <h2 id="staff-title">إدارة الفريق</h2>
+      <form id="staff-form" class="stack">
+        <label class="label">اسم العرض <input class="input" name="display" dir="auto" maxlength="120" required></label>
+        <label class="label">اسم المستخدم <input class="input" name="username" dir="auto" maxlength="40" autocomplete="off" required></label>
+        <small>يمكن استخدام الحروف والأرقام والشرطة والشرطة السفلية.</small>
+        <label class="label">كلمة المرور <input class="input" name="password" type="password" autocomplete="new-password" maxlength="256" required></label>
+        <button class="primary button button--primary" type="submit">إضافة موظف</button>
+      </form>
+      <p id="staff-message" role="status" hidden></p>
+      <div id="staff-list" class="admin-list"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+    </section>
+    <section class="admin-panel card card--default" id="settings-snippets" aria-labelledby="snippets-title">
+      <h2 id="snippets-title">الردود المحفوظة</h2>
+      <form id="snippet-form" class="stack">
+        <label class="label">عنوان قصير <input class="input" name="heading" dir="auto" maxlength="80" required></label>
+        <label class="label">نص الرد <textarea class="textarea" name="text" dir="auto" maxlength="4096" rows="4" required></textarea></label>
+        <div class="reply-actions">
+          <button class="primary button button--primary" type="submit">إضافة رد محفوظ</button>
+          <button class="button button--tertiary" id="cancel-edit" type="button" hidden>إلغاء التعديل</button>
+        </div>
+      </form>
+      <p id="snippet-message" role="status" hidden></p>
+      <div id="snippet-list" class="admin-list"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+    </section>
+        </div>
+      </div>
+    </section>
+    <section id="board-page" dir="rtl" aria-label="اللوحة" hidden>
+    <aside id="channels" class="channels" aria-live="polite"><span class="loading" role="status"><span class="spinner spinner--sm spinner--current" aria-hidden="true"></span>جارٍ التحقق من اتصال واتساب…</span></aside>
+    <div id="owner-filter" class="filters" role="group" aria-label="تصفية حسب صاحب التذكرة">
+      <button class="button button--secondary" type="button" data-filter="all" aria-pressed="true">الكل</button>
+      <button class="button button--secondary" type="button" data-filter="mine" aria-pressed="false">بتاعتي</button>
+      <button class="button button--secondary" type="button" data-filter="unowned" aria-pressed="false">من غير صاحب</button>
+    </div>
+    <div class="board" id="board" dir="ltr" aria-label="لوحة التذاكر">
+      <section dir="rtl" class="column reception card card--secondary" data-stage="reception" aria-labelledby="reception-title">
+        <h2 id="reception-title" class="card__title">الاستقبال</h2>
+        <div class="cards"><span class="loading" role="status"><span class="spinner spinner--sm spinner--current" aria-hidden="true"></span>جارٍ تحميل التذاكر…</span><div class="skeleton skeleton--shimmer ticket-skeleton" aria-hidden="true"></div></div>
+      </section>
+      <section dir="rtl" class="column preparing card card--secondary" data-stage="preparing" aria-labelledby="preparing-title">
+        <h2 id="preparing-title" class="card__title">التجهيز والرد</h2>
+        <div class="cards"></div>
+      </section>
+      <section dir="rtl" class="column done card card--secondary" data-stage="done" aria-labelledby="done-title">
+        <h2 id="done-title" class="card__title">الانتهاء</h2>
+        <div class="cards"></div>
+        <a id="older" class="archive link" href="?older=1">عرض التذاكر الأقدم</a>
+      </section>
+    </div>
+    </section>
+
+    <section id="day-page" dir="rtl" class="work-page" aria-labelledby="day-title" hidden>
+      <h2 id="day-title" tabindex="-1">يومي</h2>
+      <div id="day-items"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+    </section>
+    <section id="tasks-page" dir="rtl" class="work-page" aria-labelledby="tasks-title" hidden>
+      <h2 id="tasks-title" tabindex="-1">المهام</h2>
+      <form id="quick-task" class="quick-task card card--default" aria-label="إضافة مهمة سريعة">
+        <label class="label">عنوان المهمة <input class="input" name="title" dir="auto" maxlength="180" required></label>
+        <label class="label">صاحب المهمة <select class="input" name="owner"><option value="">من غير صاحب</option></select></label>
+        <label class="label">الموعد بتوقيت القاهرة <input class="input" name="due" type="datetime-local"></label>
+        <button class="primary button button--primary" type="submit">أضف مهمة</button>
+      </form>
+      <p id="quick-task-error" class="error alert alert--danger" role="alert" hidden></p>
+      <div id="task-filters" class="filters" role="group" aria-label="تصفية المهام">
+        <button class="button button--secondary" type="button" data-filter="mine" aria-pressed="true">بتاعتي</button>
+        <button class="button button--secondary" type="button" data-filter="all" aria-pressed="false">الكل</button>
+        <button class="button button--secondary" type="button" data-filter="overdue" aria-pressed="false">المتأخرة</button>
+        <button class="button button--secondary" type="button" data-filter="unowned" aria-pressed="false">من غير صاحب</button>
+        <button class="button button--secondary" type="button" data-filter="done" aria-pressed="false">تمت</button>
+      </div>
+      <div id="task-items"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+    </section>
+    <section id="shortages-page" dir="rtl" class="work-page" aria-labelledby="shortages-title" hidden>
+      <div class="shortage-toolbar">
+        <h2 id="shortages-title" tabindex="-1">النواقص</h2>
+        <button id="new-shortage" class="primary button button--primary" type="button">كارت جديد</button>
+      </div>
+      <div class="shortage-toolbar">
+        <label class="label" for="shortage-search">ابحث في النواقص</label>
+        <input class="input" id="shortage-search" type="search" maxlength="200" dir="auto" placeholder="صنف، اسم أو موبايل">
+        <label class="label" for="shortage-filter">الحالة</label>
+        <select class="input" id="shortage-filter">
+          <option value="open">مفتوحة</option>
+          <option value="available">اتوفرت ومستنية تبليغ</option>
+          <option value="notified">اتبلّغ</option>
+          <option value="delivered">اتسلّمت</option>
+          <option value="all">الكل</option>
+        </select>
+      </div>
+      <p id="shortage-error" class="error alert alert--danger" role="alert" hidden></p>
+      <button id="shortage-clear-card" class="button button--secondary" type="button" data-icon="back" hidden>عرض كل الكروت</button>
+      <div id="shortage-empty" hidden></div>
+      <div id="shortage-grid" class="shortage-grid"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+    </section>
+    <section id="handover-page" dir="rtl" class="work-page" aria-labelledby="handover-title" hidden>
+      <h2 id="handover-title" tabindex="-1">تسليم الوردية</h2>
+      <form id="handover-form" class="stack work-panel card card--default">
+        <label class="label">ملاحظة للوردية الجاية
+          <textarea class="textarea" name="note" dir="auto" maxlength="1000" rows="3" required></textarea>
+        </label>
+        <div id="handover-preview"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+        <button class="primary button button--primary" type="submit">احفظ التسليم</button>
+        <p id="handover-error" class="error alert alert--danger" role="alert" hidden></p>
+      </form>
+      <h3>سجل التسليم</h3>
+      <div id="handover-history"><div class="loading desk-skeletons" role="status" aria-label="جارٍ التحميل"><span class="skeleton skeleton--shimmer" aria-hidden="true"></span></div></div>
+    </section>
+    <p id="work-error" dir="rtl" class="error alert alert--danger" role="alert" hidden></p>
+  </main>
+
+  <dialog id="task-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="task-dialog-title">
+    <header class="ticket-header modal__header">
+      <h2 id="task-dialog-title" class="modal__heading">مهمة</h2>
+      <form method="dialog"><button class="button button--tertiary" type="submit">إغلاق</button></form>
+    </header>
+    <form id="task-form" class="dialog-content modal__body stack">
+      <p id="task-meta" class="muted" hidden></p>
+      <div id="task-ticket-link" hidden></div>
+      <label class="label">عنوان المهمة <input class="input" name="title" dir="auto" maxlength="180" required></label>
+      <label class="label">الملاحظات <textarea class="textarea" name="notes" dir="auto" maxlength="4000" rows="3"></textarea></label>
+      <label class="label">صاحب المهمة <select class="input" name="owner"><option value="">من غير صاحب</option></select></label>
+      <label class="label">الموعد بتوقيت القاهرة <input class="input" name="due" type="datetime-local"></label>
+      <div class="work-actions">
+        <button class="primary button button--primary" type="submit">احفظ المهمة</button>
+        <button class="button button--secondary" id="task-status" type="button" hidden></button>
+        <button class="button button--danger" id="task-delete" type="button" hidden>احذف المهمة</button>
+      </div>
+      <p id="task-error" class="error alert alert--danger" role="alert" hidden></p>
+    </form>
+  </dialog>
+
+  <dialog id="shortage-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="shortage-dialog-title">
+    <div class="ticket-header modal__header">
+      <h2 id="shortage-dialog-title" class="modal__heading">كارت نواقص</h2>
+      <form method="dialog"><button class="button button--tertiary" type="submit">إغلاق</button></form>
+    </div>
+    <form id="shortage-form" class="dialog-content modal__body stack">
+      <div id="shortage-customer-fields" class="stack" hidden>
+        <label class="label">اسم العميل <input class="input" name="customer_name" dir="auto" maxlength="120"></label>
+        <label class="label">الموبايل <input class="input" name="mobile" type="tel" dir="ltr" maxlength="32"></label>
+        <label class="label">ملاحظة <textarea class="textarea" name="note" dir="auto" rows="2" maxlength="4000"></textarea></label>
+      </div>
+      <div id="shortage-message-fields" class="stack" hidden>
+        <label class="label" for="shortage-message-text">الأصناف (صنف في كل سطر)</label>
+        <textarea class="textarea" id="shortage-message-text" dir="auto" rows="4" maxlength="16000"></textarea>
+        <div id="shortage-message-quantities" class="stack"></div>
+      </div>
+      <label class="label" id="shortage-destination-field" for="shortage-destination" hidden>احفظ في
+        <select class="input" id="shortage-destination"></select>
+      </label>
+      <div id="shortage-item-rows" class="stack"></div>
+      <button class="button button--secondary" id="shortage-add-row" type="button">ضيف سطر</button>
+      <p id="shortage-form-error" class="error alert alert--danger" role="alert" hidden></p>
+      <button id="shortage-save" class="primary button button--primary" type="submit">حفظ</button>
+    </form>
+  </dialog>
+
+  <dialog id="notifications" dir="rtl" class="compact-dialog popover" data-placement="bottom" aria-labelledby="notifications-title">
+    <header class="ticket-header modal__header">
+      <h2 id="notifications-title" class="popover__heading">تنبيهاتي</h2>
+      <form method="dialog"><button class="button button--tertiary" type="submit">إغلاق</button></form>
+    </header>
+    <div id="notification-list" class="dialog-content popover__dialog"></div>
+  </dialog>
+
+  <dialog id="password-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="password-title">
+    <header class="ticket-header modal__header">
+      <h2 id="password-title" class="modal__heading">تغيير كلمة المرور</h2>
+      <form method="dialog"><button class="button button--tertiary" type="submit">إغلاق</button></form>
+    </header>
+    <form id="password-form" class="dialog-content modal__body stack">
+      <label class="label">كلمة المرور الحالية <input class="input" id="current-password" type="password" autocomplete="current-password" maxlength="256" required></label>
+      <label class="label">كلمة المرور الجديدة <input class="input" id="new-password" type="password" autocomplete="new-password" maxlength="256" required></label>
+      <button class="primary button button--primary" type="submit">حفظ وتسجيل الدخول من جديد</button>
+      <p id="password-error" class="error alert alert--danger" role="alert" hidden></p>
+    </form>
+  </dialog>
+
+  <div id="ticket-home"></div>
+  <dialog id="ticket" class="drawer__dialog" aria-labelledby="ticket-name" dir="ltr">
+    <div class="ticket-body">
+      <section class="conversation" aria-label="المحادثة" dir="rtl">
+        <header class="ticket-header drawer__header conversation-header" dir="ltr">
+          <div class="conversation-identity" dir="rtl">
+            <details id="ticket-customer-menu">
+              <summary id="ticket-name-wrap" data-icon="chevron">
+                <h2 id="ticket-name" class="drawer__heading" dir="auto" tabindex="-1" autofocus>التذكرة</h2>
+                <span id="ticket-header-avatar" class="customer-avatar-slot" aria-hidden="true"></span>
+              </summary>
+              <div class="customer-menu-items">
+                <a id="full-contact" class="button button--sm button--secondary" data-icon="person" href="#contacts-page">افتح ملف العميل</a>
+                <button class="button button--sm button--ghost" id="copy-phone-menu" type="button" data-icon="copy">انسخ الموبايل</button>
+              </div>
+            </details>
+            <div class="conversation-meta">
+              <bdi id="ticket-phone" dir="ltr"></bdi>
+              <button class="button button--sm button--ghost" id="copy-ticket-phone" type="button" data-icon="copy" aria-label="انسخ موبايل العميل"></button>
+              <span id="ticket-channel" class="muted"></span>
+              <span id="ticket-badges" class="tag-strip"></span>
+              <span id="ticket-owner-summary" class="muted"></span>
+            </div>
+          </div>
+          <div class="conversation-header-actions">
+            <button class="button button--sm button--ghost" id="close-ticket-view" type="button" data-icon="back" aria-label="رجوع"></button>
+            <button class="button button--sm button--ghost" id="show-ticket-profile" type="button" data-icon="person" aria-label="بيانات العميل" aria-controls="ticket-profile"></button>
+            <button class="button button--sm button--secondary" id="header-snooze" type="button" data-icon="clock" aria-label="تأجيل المحادثة"></button>
+            <button class="button button--sm button--secondary" id="header-quick" type="button" data-icon="more" aria-label="إجراءات المحادثة" aria-haspopup="dialog"></button>
+            <button class="button button--sm button--secondary" id="select-shortage-messages" type="button" dir="rtl" aria-pressed="false">حدد رسايل</button>
+            <button class="button button--sm button--primary" id="header-close" type="button" dir="rtl" data-icon="check">قفل المحادثة</button>
+          </div>
+        </header>
+        <p id="ticket-error" class="error alert alert--danger" role="alert" hidden></p>
+        <div class="shortage-selection-bar" id="shortage-selection-bar" dir="rtl" hidden>
+          <span id="shortage-selection-count" role="status">اتحدد ٠</span>
+          <button class="button button--sm button--primary" id="shortage-selection-add" type="button" disabled>ضيف للنواقص</button>
+          <button class="button button--sm button--ghost" id="shortage-selection-cancel" type="button">إلغاء</button>
+        </div>
+        <div id="history" class="history" tabindex="0" role="region" aria-label="سجل الرسائل" dir="ltr"></div>
+        <section id="composer" class="composer" data-mode="reply" aria-label="الرد والملاحظات">
+          <div class="composer-tabs" role="tablist" aria-label="طريقة الكتابة" dir="ltr">
+            <button class="button button--sm button--ghost" type="button" id="composer-reply-tab" role="tab" aria-selected="true" aria-controls="composer-reply" dir="rtl" data-icon="chat">رد للعميل</button>
+            <button class="button button--sm button--ghost" type="button" id="composer-note-tab" role="tab" aria-selected="false" aria-controls="composer-note" dir="rtl" data-icon="note" tabindex="-1">ملاحظة داخلية</button>
+          </div>
+          <div id="composer-reply" role="tabpanel" aria-labelledby="composer-reply-tab">
+          <form id="reply" class="reply">
+          <div id="shortage-reply-context" class="shortage-reply-context" hidden>
+            <span>مسودة تبليغ النواقص</span>
+            <button class="button button--sm button--ghost" id="shortage-reply-cancel" type="button">إلغاء مسودة التبليغ</button>
+          </div>
+          <textarea class="textarea" id="reply-text" dir="auto" rows="3" maxlength="4096" aria-label="رد للعميل" aria-describedby="reply-keys reply-help" placeholder="اكتب رد يوصّل للعميل على واتساب…" required></textarea>
+          <small class="composer-key-hint" id="reply-keys"><bdi>Enter</bdi> للإرسال · <bdi>Shift+Enter</bdi> لسطر جديد</small>
+          <small id="reply-help">اكتب / لاختيار رد محفوظ</small>
+          <div id="snippet-options" class="suggestions" aria-label="الردود المحفوظة" hidden></div>
+          <p id="typing-status" class="muted" role="status" hidden></p>
+          <div class="reply-actions">
+            <button id="send" class="primary button button--primary" type="submit">إرسال</button>
+          </div>
+          <p id="reply-error" class="error alert alert--danger" role="alert" hidden></p>
+          </form>
+          </div>
+          <div id="composer-note" role="tabpanel" aria-labelledby="composer-note-tab" hidden>
+          <form id="note-form" class="reply stack">
+            <textarea class="textarea" id="note-text" dir="auto" rows="3" maxlength="4096" aria-label="ملاحظة داخلية" aria-describedby="note-keys note-help" placeholder="اكتب ملاحظة للفريق بس…" required></textarea>
+            <small class="composer-key-hint" id="note-keys"><bdi>Enter</bdi> للإرسال · <bdi>Shift+Enter</bdi> لسطر جديد</small>
+            <small id="note-help">اكتب @ للإشارة إلى زميل. الملاحظة للفريق فقط.</small>
+            <div id="mention-options" class="suggestions" aria-label="الزملاء" hidden></div>
+            <div id="note-mentions" class="tag-strip" hidden></div>
+            <div class="reply-actions">
+              <button class="button button--secondary" id="save-note" type="submit" data-icon="note" disabled>حفظ الملاحظة</button>
+            </div>
+            <p id="note-error" class="error alert alert--danger" role="alert" hidden></p>
+          </form>
+          </div>
+        </section>
+      </section>
+      <aside class="profile customer-panel" id="ticket-profile" aria-labelledby="profile-title" dir="rtl">
+        <button class="button button--sm button--ghost profile-back" id="back-from-profile" type="button" data-icon="back">رجوع للمحادثة</button>
+        <div class="customer-panel-heading">
+          <span id="profile-avatar" class="customer-avatar-slot" aria-hidden="true"></span>
+          <h3 id="profile-title" dir="auto" tabindex="-1">بطاقة العميل</h3>
+          <div id="customer-id-row" class="desk-tools">
+            <bdi id="customer-id" class="muted" dir="ltr"></bdi>
+            <button class="button button--sm button--ghost" type="button" data-copy="customer-id" data-icon="copy" aria-label="انسخ رقم العميل في النظام"></button>
+          </div>
+          <div id="profile-channels-summary" class="tag-strip"></div>
+          <button id="refresh-avatar" class="button button--sm button--ghost" type="button" data-icon="handover">حدّث الصورة</button>
+          <small id="avatar-feedback" class="muted" role="status" hidden></small>
+        </div>
+        <div class="customer-tabs" role="tablist" aria-label="بيانات العميل" dir="ltr">
+          <button class="button button--sm button--ghost" type="button" id="profile-tab-data" role="tab" dir="rtl" aria-selected="true" aria-controls="profile-data">البيانات</button>
+          <button class="button button--sm button--ghost" type="button" id="profile-tab-activity" role="tab" dir="rtl" aria-selected="false" aria-controls="profile-activity" tabindex="-1">النشاط</button>
+          <button class="button button--sm button--ghost" type="button" id="profile-tab-channels" role="tab" dir="rtl" aria-selected="false" aria-controls="profile-channels" tabindex="-1">القنوات</button>
+          <button class="button button--sm button--ghost profile-extra-tab" type="button" id="profile-tab-tickets" role="tab" dir="rtl" aria-selected="false" aria-controls="profile-tickets" tabindex="-1">التذاكر</button>
+          <button class="button button--sm button--ghost profile-extra-tab" type="button" id="profile-tab-merge" role="tab" dir="rtl" aria-selected="false" aria-controls="profile-merge" tabindex="-1" hidden>دمج مقترح</button>
+        </div>
+        <div id="profile-activity" class="stack" role="tabpanel" aria-labelledby="profile-tab-activity" hidden>
+        <div id="profile-events"></div>
+        <section class="linked-tasks" aria-labelledby="linked-tasks-title">
+          <h3 id="linked-tasks-title">مهام التذكرة</h3>
+          <div id="linked-tasks"></div>
+        </section>
+        <section class="linked-tasks" aria-labelledby="linked-shortages-title">
+          <h3 id="linked-shortages-title">نواقص التذكرة</h3>
+          <p id="linked-shortages-error" class="error alert alert--danger" role="alert" hidden></p>
+          <p id="linked-shortages-empty" class="muted empty-state">مفيش كروت مرتبطة.</p>
+          <div id="linked-shortages" class="shortage-grid"></div>
+        </section>
+        </div>
+        <div id="profile-tickets" role="tabpanel" aria-labelledby="profile-tab-tickets" hidden><div id="other-tickets" class="stack"></div></div>
+        <div id="profile-channels" class="stack" role="tabpanel" aria-labelledby="profile-tab-channels" hidden></div>
+        <div id="profile-merge" class="stack" role="tabpanel" aria-labelledby="profile-tab-merge" hidden></div>
+        <div id="profile-data" role="tabpanel" aria-labelledby="profile-tab-data">
+        <form id="profile" class="stack" autocomplete="off">
+          <div class="field-heading"><label class="label" for="customer-name">الاسم</label><button class="button button--sm button--ghost" type="button" data-copy="customer-name" data-icon="copy" aria-label="انسخ اسم العميل"></button></div>
+          <input class="input" id="customer-name" dir="auto" maxlength="120">
+          <div class="field-heading"><span class="label">الموبايل</span><button class="button button--sm button--ghost" type="button" data-copy="profile-mobile" data-icon="copy" aria-label="انسخ موبايل العميل"></button></div>
+          <bdi id="profile-mobile" dir="ltr"></bdi>
+          <div class="field-heading"><label class="label" for="customer-notes">الملاحظات</label><button class="button button--sm button--ghost" type="button" data-copy="customer-notes" data-icon="copy" aria-label="انسخ ملاحظات العميل"></button></div>
+          <textarea class="textarea" id="customer-notes" dir="auto" rows="4" maxlength="64000"></textarea>
+          <div class="field-heading"><span class="label">الوسوم</span><button class="button button--sm button--ghost" type="button" data-copy="customer-tags" data-icon="copy" aria-label="انسخ وسوم العميل"></button></div>
+          <div id="customer-tags" class="tag-picker" role="group" aria-label="وسوم العميل"></div>
+          <button class="button button--primary" id="save-profile" type="submit">حفظ بطاقة العميل</button>
+          <p id="profile-message" role="status" hidden></p>
+        </form>
+        </div>
+        <div id="profile-tags-summary" class="tag-strip customer-tag-footer"></div>
+      </aside>
+    </div>
+  </dialog>
+  <dialog id="quick-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="quick-title">
+    <header class="ticket-header modal__header"><h2 id="quick-title">إجراءات المحادثة</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إغلاق"></button></form></header>
+    <div id="quick-controls" class="stack"></div>
+    <p id="quick-error" role="alert" hidden></p>
+  </dialog>
+  <dialog id="snooze-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="snooze-title">
+    <header class="ticket-header modal__header"><h2 id="snooze-title">تأجيل المحادثة</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إلغاء"></button></form></header>
+    <form id="snooze-form" class="stack">
+      <label class="label">ترجع إمتى؟
+        <select class="input" name="preset"><option value="hour">بعد ساعة</option><option value="evening">المساء (٨ م)</option><option value="morning">بكرة الصبح (٩ ص)</option><option value="custom">وقت محدد</option></select>
+      </label>
+      <label class="label" id="snooze-date" hidden>الوقت بتوقيت القاهرة <input class="input" type="datetime-local" name="local_time" disabled></label>
+      <p id="snooze-error" role="alert" hidden></p>
+      <button class="button button--primary" type="submit" data-icon="clock">أجّل المحادثة</button>
+    </form>
+  </dialog>
+  <dialog id="inbox-filter-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="inbox-filter-title">
+    <header class="ticket-header modal__header"><h2 id="inbox-filter-title">فلترة المحادثات</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إلغاء"></button></form></header>
+    <form id="inbox-refinements" class="stack">
+      <label class="label">المرحلة <select class="input" name="stage"></select></label>
+      <label class="label">صاحب المحادثة <select class="input" name="owner"></select></label>
+      <label class="label">القناة <select class="input" name="channel"></select></label>
+      <label class="label">الوسم <select class="input" name="tag"></select></label>
+      <label class="settings-choice"><input type="checkbox" name="unreplied">مااترديش عليها</label>
+      <label class="label">التأجيل <select class="input" name="snoozed"><option value="active">من غير المؤجلة</option><option value="snoozed">المؤجلة بس</option><option value="any">الكل مع المؤجلة</option></select></label>
+      <p id="inbox-filter-error" role="alert" hidden></p>
+      <button class="button button--primary" type="submit" data-icon="check">طبّق الفلاتر</button>
+    </form>
+  </dialog>
+  <dialog id="folder-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="folder-dialog-title">
+    <header class="ticket-header modal__header"><h2 id="folder-dialog-title">احفظ فولدر</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إلغاء"></button></form></header>
+    <form id="folder-form" class="stack">
+      <label class="label">اسم الفولدر <input class="input" name="name" maxlength="80" required></label>
+      <label class="settings-choice"><input type="checkbox" name="shared">شاركه مع الفريق</label>
+      <p id="folder-error" role="alert" hidden></p>
+      <button class="button button--primary" type="submit" data-icon="folder">احفظ الفولدر</button>
+    </form>
+  </dialog>
+  <dialog id="merge-compare" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="merge-compare-title">
+    <header class="ticket-header modal__header"><h2 id="merge-compare-title">قارن العميلين</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إلغاء"></button></form></header>
+    <div id="merge-cards" class="compare-grid"></div>
+    <p id="merge-error" role="alert" hidden></p>
+  </dialog>
+  <dialog id="close-ticket" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="close-ticket-title">
+    <header class="ticket-header modal__header"><h2 id="close-ticket-title">إنهاء التذكرة</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إلغاء"></button></form></header>
+    <form id="close-ticket-form" class="stack">
+      <label class="label">فئة الإغلاق <select class="input" name="category" required></select></label>
+      <label class="label">ملاحظة (اختيارية) <textarea class="textarea" name="note" rows="3" maxlength="4000"></textarea></label>
+      <p id="close-ticket-error" role="alert" hidden></p>
+      <button class="button button--primary" type="submit" data-icon="check">إنهاء التذكرة</button>
+    </form>
+  </dialog>
+  <dialog id="account-menu" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="account-name">
+    <header class="ticket-header modal__header"><h2 id="account-name">حسابي</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إغلاق"></button></form></header>
+    <div class="stack">
+      <label class="label">الحالة <select class="input" id="status-setting"><option value="online">متصل · Online</option><option value="away">بعيد · Away</option></select></label>
+      <button class="button button--secondary" type="button" id="change-password" aria-haspopup="dialog" data-icon="shield">تغيير كلمة المرور</button>
+      <a class="button button--secondary" href="#settings-page?panel=security" data-icon="shield">التحقق بخطوتين</a>
+      <a class="button button--secondary" href="#settings-page?panel=notifications" data-icon="bell">إعدادات التنبيهات</a>
+      <button class="button button--secondary" type="button" data-theme-cycle><span data-theme-caption>المظهر حسب الجهاز</span></button>
+      <label class="label">كثافة العرض <select class="input" id="density-setting"><option value="comfortable">مريح</option><option value="compact">مضغوط</option></select></label>
+      <button class="button button--secondary" type="button" id="device-push" role="switch" aria-checked="false" hidden>التنبيهات على الجهاز ده</button>
+      <button class="button button--secondary" type="button" id="shortcut-open" data-icon="help">اختصارات الكيبورد</button>
+      <form method="post" action="/logout"><button class="button button--tertiary" type="submit" data-icon="logout">خروج</button></form>
+      <p id="account-error" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="contact-add-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="contact-add-title">
+    <header class="ticket-header modal__header"><h2 id="contact-add-title">ضيف عميل</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إغلاق"></button></form></header>
+    <form class="stack" id="contact-add-form">
+      <label class="label">الاسم <input class="input" name="name" dir="auto" maxlength="120" required></label>
+      <label class="label">الموبايل <input class="input" name="mobile" type="tel" dir="ltr" maxlength="40" required></label>
+      <p id="contact-add-error" role="alert" hidden></p>
+      <button class="button button--primary" type="submit" data-icon="plus">ضيف عميل</button>
+    </form>
+  </dialog>
+  <dialog id="channel-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="channel-dialog-title">
+    <header class="ticket-header modal__header">
+      <h2 id="channel-dialog-title"></h2>
+      <form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إغلاق"></button></form>
+    </header>
+    <div id="channel-dialog-body" class="stack"></div>
+  </dialog>
+  <dialog id="command-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="command-title">
+    <header class="ticket-header modal__header"><h2 id="command-title">البحث والتنقل</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إغلاق"></button></form></header>
+    <input class="input" type="search" id="command-query" maxlength="200" placeholder="اسم عميل، تذكرة، مهمة أو صنف" aria-label="البحث العام" autofocus>
+    <div id="command-categories" class="tag-strip" aria-label="فئات البحث"></div>
+    <button class="button button--sm button--ghost" type="button" id="clear-command" data-icon="close">امسح البحث والفلاتر</button>
+    <div id="command-results" class="stack"></div>
+  </dialog>
+  <dialog id="shortcut-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="shortcut-title">
+    <header class="ticket-header modal__header"><h2 id="shortcut-title">اختصارات الكيبورد</h2><form method="dialog"><button class="button button--ghost" data-icon="close" aria-label="إغلاق"></button></form></header>
+    <dl class="shortcut-list">
+      <dt>البحث والتنقل</dt><dd><kbd dir="ltr">Ctrl+K</kbd></dd>
+      <dt>المحادثة التالية / السابقة</dt><dd><kbd dir="ltr">J / K</kbd></dd>
+      <dt>تعيين صاحب</dt><dd><kbd dir="ltr">Ctrl+M</kbd></dd>
+      <dt>اختيار مرحلة</dt><dd><kbd dir="ltr">Ctrl+L / S</kbd></dd>
+      <dt>إنهاء التذكرة</dt><dd><kbd dir="ltr">C</kbd></dd>
+      <dt>التركيز على الرد</dt><dd><kbd dir="ltr">R</kbd></dd>
+      <dt>عرض الاختصارات</dt><dd><kbd dir="ltr">?</kbd></dd>
+    </dl>
+  </dialog>
+  <dialog id="reset-dialog" dir="rtl" class="compact-dialog modal__dialog" aria-labelledby="reset-title">
+    <header class="ticket-header modal__header">
+      <h2 id="reset-title" class="modal__heading">إعادة تعيين كلمة المرور</h2>
+      <form method="dialog"><button class="button button--tertiary" type="submit">إغلاق</button></form>
+    </header>
+    <form id="reset-form" class="dialog-content modal__body stack">
+      <p id="reset-user"></p>
+      <label class="label">كلمة المرور الجديدة <input class="input" name="password" type="password" autocomplete="new-password" maxlength="256" required></label>
+      <button class="primary button button--primary" type="submit">حفظ كلمة المرور</button>
+      <p id="reset-message" class="error alert alert--danger" role="alert" hidden></p>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,97 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      edge:
+        ipv4_address: ${CADDY_IP:-172.30.237.2}
+    depends_on:
+      - app
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      API_TOKEN: ${API_TOKEN:?Set API_TOKEN in .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_TRUST_PROXY: ${CADDY_IP:-172.30.237.2}
+      CHANNEL_ID: ${CHANNEL_ID:-wa-test}
+      CHANNEL_LABEL: ${CHANNEL_LABEL:-رقم واتساب التجريبي}
+      AUTH_DIR: /app/auth_info
+      DATABASE_URL: postgresql://whatsapp:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/whatsapp
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    volumes:
+      - whatsapp_auth:/app/auth_info
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - default
+      - edge
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/connection', {method:'HEAD'}).then(r => process.exit(r.status === 204 ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: whatsapp
+      POSTGRES_USER: whatsapp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U whatsapp -d whatsapp"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backup:
+    image: postgres:17-bookworm
+    init: true
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/pharmacy-backup"]
+    command: ["daily"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: whatsapp
+      PGUSER: whatsapp
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./scripts/backup.sh:/usr/local/bin/pharmacy-backup:ro
+      - whatsapp_auth:/whatsapp-auth
+      - backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: ${CADDY_SUBNET:-172.30.237.0/29}
+
+volumes:
+  whatsapp_auth:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+  backups:

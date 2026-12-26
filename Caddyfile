@@ -1,0 +1,7 @@
+{
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
+}
+
+{$DOMAIN} {
+	reverse_proxy app:3000
+}

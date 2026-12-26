@@ -1,0 +1,56 @@
+{
+  "name": "pharmacy-wa-desk",
+  "version": "0.1.0",
+  "description": "Self-hosted WhatsApp team inbox for a pharmacy: shared tickets, tasks and shortage follow-up, in Arabic.",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/src/index.js",
+    "move-data": "node --env-file-if-exists=.env scripts/export-pglite.mjs",
+    "pretest": "npm run build && npm run lint:css",
+    "test": "node --test dist/test/phase0.test.js dist/test/phase1.test.js dist/test/phase2.test.js dist/test/phase3.test.js dist/test/phase4.test.js dist/test/phase6.test.js dist/test/phase7.test.js dist/test/phase7-delta.test.js dist/test/phase7-channels.test.js dist/test/phase7-avatars.test.js dist/test/phase7-groups.test.js dist/test/baileys-ids.test.js dist/test/delta9-shortages.test.js test/move-data.test.mjs",
+    "build:css": "node scripts/build-heroui.mjs",
+    "lint:css": "node scripts/build-heroui.mjs --check && stylelint web/*.css",
+    "contrast:css": "node scripts/build-heroui.mjs --check --contrast"
+  },
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.2",
+    "@whiskeysockets/baileys": "7.1.1",
+    "express": "5.3.0",
+    "pg": "8.23.1",
+    "pino": "9.14.0",
+    "qrcode": "1.5.4",
+    "sharp": "0.35.6",
+    "web-push": "4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite-tools": "0.5.2",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
+    "@heroui/styles": "3.2.8",
+    "@tailwindcss/node": "4.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
+    "@types/web-push": "3.6.4",
+    "browserslist": "4.29.6",
+    "colorjs.io": "0.7.1",
+    "lightningcss": "1.33.0",
+    "postcss": "8.5.34",
+    "postcss-selector-parser": "7.2.1",
+    "postcss-value-parser": "4.2.0",
+    "stylelint": "17.16.0",
+    "stylelint-no-unsupported-browser-features": "8.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "browserslist": [
+    "Firefox >= 115",
+    "Chrome >= 109"
+  ]
+}

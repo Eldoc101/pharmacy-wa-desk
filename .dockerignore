@@ -1,0 +1,11 @@
+.git
+.env
+auth_info*
+data
+dist
+node_modules
+*.log
+.npm-cache
+backups
+*.sql.gz
+pharmacy-move*.sql

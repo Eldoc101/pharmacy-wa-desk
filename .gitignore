@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+.env
+auth_info*/
+*.log
+.npm-cache/
+backups/
+*.sql.gz
+pharmacy-move*.sql
+auth_sandbox/
+data_sandbox/
